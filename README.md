@@ -2,6 +2,15 @@
 
 API RESTful para gerenciamento de tarefas do Mini Kanban, desenvolvida com NestJS, Prisma e PostgreSQL.
 
+> **Nota:** Os comandos `npm install`, `npx prisma generate`, `npx prisma migrate deploy` e `npm run start:dev` são para rodar a API localmente, fora do Docker.
+> Se estiver usando Docker, basta rodar:
+>
+> ```bash
+> docker compose up -d --build
+> ```
+>
+> Isso irá subir tanto o banco quanto a API em containers. Acesse http://localhost:3000 para usar a API e http://localhost:3000/api para a documentação Swagger.
+
 ## 🚀 Rodando o projeto localmente (Docker)
 
 1. **Clone o repositório:**
@@ -14,20 +23,50 @@ API RESTful para gerenciamento de tarefas do Mini Kanban, desenvolvida com NestJ
 2. **Configure as variáveis de ambiente:**
    - O arquivo `.env` já está configurado para uso local. Se necessário, ajuste a string de conexão do banco.
 
-3. **Suba os containers (API + Banco):**
+3. **Suba os containers:**
 
    ```bash
-   docker compose up --build
+   docker compose up -d
+   ```
+
+   - O banco PostgreSQL estará em localhost:5432 (usuário/senha: kanban)
+
+4. **Instale as dependências e gere o Prisma Client:**
+
+   ```bash
+   npm install
+   npx prisma generate
+   ```
+
+5. **Aplique as migrações do banco:**
+
+   ```bash
+   npx prisma migrate deploy
+   ```
+
+6. **Inicie a API:**
+
+   ```bash
+   npm run start:dev
    ```
 
    - A API estará disponível em http://localhost:3000
-   - O banco PostgreSQL estará em localhost:5432 (usuário/senha: kanban)
 
-4. **Aplique as migrações do banco:**
-   (Se necessário, em outro terminal)
+7. **Verifique os logs da API:**
+
+   Para garantir que a API está rodando corretamente, utilize:
+
    ```bash
-   docker compose exec api npx prisma migrate deploy
+   docker compose logs api --tail=50
    ```
+
+   Isso mostrará as últimas linhas de log do serviço da API.
+
+8. **Documentação Swagger:**
+
+   Após iniciar a API, acesse a documentação interativa em:
+
+   http://localhost:3000/api
 
 ## 🧪 Executando os testes
 
