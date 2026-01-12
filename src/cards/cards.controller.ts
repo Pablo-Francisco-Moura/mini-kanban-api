@@ -9,13 +9,22 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { CardsService } from './cards.service';
+import { ApiTags, ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
 
+@ApiTags('Cards')
 @Controller()
 export class CardsController {
   constructor(private readonly cardsService: CardsService) {}
 
   // POST /columns/:columnId/cards
   @Post('columns/:columnId/cards')
+  @ApiOperation({ summary: 'Create a card in a column' })
+  @ApiParam({ name: 'columnId', type: String })
+  @ApiBody({
+    schema: {
+      example: { title: 'New Card', description: 'Optional description' },
+    },
+  })
   async create(
     @Param('columnId') columnId: string,
     @Body() body: { title: string; description?: string },
@@ -25,18 +34,30 @@ export class CardsController {
 
   // PUT /cards/:id
   @Put('cards/:id')
+  @ApiOperation({ summary: 'Update a card' })
+  @ApiParam({ name: 'id', type: String })
+  @ApiBody({
+    schema: {
+      example: { title: 'New title', description: 'New description' },
+    },
+  })
   async update(@Param('id') id: string, @Body() body: Prisma.CardUpdateInput) {
     return this.cardsService.update(id, body);
   }
 
   // DELETE /cards/:id
   @Delete('cards/:id')
+  @ApiOperation({ summary: 'Remove a card' })
+  @ApiParam({ name: 'id', type: String })
   async delete(@Param('id') id: string) {
     return this.cardsService.delete(id);
   }
 
   // PATCH /cards/:id/move
   @Patch('cards/:id/move')
+  @ApiOperation({ summary: 'Move a card to another column' })
+  @ApiParam({ name: 'id', type: String })
+  @ApiBody({ schema: { example: { newColumnId: 'uuid-of-new-column' } } })
   async move(@Param('id') id: string, @Body() body: { newColumnId: string }) {
     return this.cardsService.move(id, body.newColumnId);
   }

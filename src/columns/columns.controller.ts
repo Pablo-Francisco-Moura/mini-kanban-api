@@ -1,11 +1,16 @@
 import { ColumnsService } from './columns.service';
 import { Controller, Post, Body, Param } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
 
+@ApiTags('Columns')
 @Controller('boards/:boardId/columns')
 export class ColumnsController {
   constructor(private readonly columnsService: ColumnsService) {}
 
   @Post()
+  @ApiOperation({ summary: 'Create a column in a board' })
+  @ApiParam({ name: 'boardId', type: String })
+  @ApiBody({ schema: { example: { name: 'Homolog', order: 1 } } })
   async create(
     @Param('boardId') boardId: string,
     @Body() body: { name: string; order: number },

@@ -53,6 +53,12 @@ API RESTful para gerenciamento de tarefas do Mini Kanban, desenvolvida com NestJ
 
    Isso mostrará as últimas linhas de log do serviço da API.
 
+8. **Documentação Swagger:**
+
+   Após iniciar a API, acesse a documentação interativa em:
+
+   http://localhost:3000/api
+
 ## 🧪 Executando os testes
 
 1. **Instale as dependências:**
