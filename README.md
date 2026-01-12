@@ -14,20 +14,44 @@ API RESTful para gerenciamento de tarefas do Mini Kanban, desenvolvida com NestJ
 2. **Configure as variáveis de ambiente:**
    - O arquivo `.env` já está configurado para uso local. Se necessário, ajuste a string de conexão do banco.
 
-3. **Suba os containers (API + Banco):**
+3. **Suba os containers:**
 
    ```bash
-   docker compose up --build
+   docker compose up -d db
+   ```
+
+   - O banco PostgreSQL estará em localhost:5432 (usuário/senha: kanban)
+
+4. **Instale as dependências e gere o Prisma Client:**
+
+   ```bash
+   npm install
+   npx prisma generate
+   ```
+
+5. **Aplique as migrações do banco:**
+
+   ```bash
+   npx prisma migrate deploy
+   ```
+
+6. **Inicie a API:**
+
+   ```bash
+   npm run start:dev
    ```
 
    - A API estará disponível em http://localhost:3000
-   - O banco PostgreSQL estará em localhost:5432 (usuário/senha: kanban)
 
-4. **Aplique as migrações do banco:**
-   (Se necessário, em outro terminal)
+7. **Verifique os logs da API:**
+
+   Para garantir que a API está rodando corretamente, utilize:
+
    ```bash
-   docker compose exec api npx prisma migrate deploy
+   docker compose logs api --tail=50
    ```
+
+   Isso mostrará as últimas linhas de log do serviço da API.
 
 ## 🧪 Executando os testes
 
