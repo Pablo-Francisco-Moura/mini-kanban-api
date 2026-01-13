@@ -89,3 +89,11 @@ API RESTful para gerenciamento de tarefas do Mini Kanban, desenvolvida com NestJ
 - `PUT    /cards/:id` — Atualiza um card
 - `DELETE /cards/:id` — Remove um card
 - `PATCH  /cards/:id/move` — Move um card para outra coluna
+
+## 🚀 Produção
+
+- Api:
+  https://mini-kanban-api.onrender.com/
+
+- Swagger:
+  https://mini-kanban-api.onrender.com/api
