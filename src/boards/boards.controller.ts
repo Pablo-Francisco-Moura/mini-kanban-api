@@ -1,5 +1,12 @@
 import { BoardsService } from './boards.service';
-import { Controller, Get, Post, Body, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
 import { CreateBoardDto } from '../dto/create-board.dto';
 
@@ -27,8 +34,8 @@ export class BoardsController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get details of a board (with columns and cards)' })
-  @ApiParam({ name: 'id', type: String })
-  async findOne(@Param('id') id: string) {
+  @ApiParam({ name: 'id', type: Number })
+  async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.boardsService.findOne(id);
   }
 }

@@ -1,5 +1,5 @@
 import { ColumnsService } from './columns.service';
-import { Controller, Post, Body, Param } from '@nestjs/common';
+import { Controller, Post, Body, Param, ParseIntPipe } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
 import { CreateColumnDto } from '../dto/create-column.dto';
 
@@ -10,10 +10,10 @@ export class ColumnsController {
 
   @Post()
   @ApiOperation({ summary: 'Create a column in a board' })
-  @ApiParam({ name: 'boardId', type: String })
+  @ApiParam({ name: 'boardId', type: Number })
   @ApiBody({ schema: { example: { name: 'Homolog', order: 1, colorId: 1 } } })
   async create(
-    @Param('boardId') boardId: string,
+    @Param('boardId', ParseIntPipe) boardId: number,
     @Body() body: CreateColumnDto,
   ) {
     return this.columnsService.create(boardId, body);

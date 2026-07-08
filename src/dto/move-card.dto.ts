@@ -1,7 +1,10 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsInt, IsNotEmpty, Min } from 'class-validator';
 
 export class MoveCardDto {
-  @IsString()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
   @IsNotEmpty()
-  newColumnId: string;
+  newColumnId: number;
 }

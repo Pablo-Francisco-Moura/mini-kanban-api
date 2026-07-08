@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Column, Prisma } from '@prisma/client';
 
@@ -7,7 +11,7 @@ export class ColumnsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(
-    boardId: string,
+    boardId: number,
     data: Omit<Prisma.ColumnCreateInput, 'board' | 'columnColor'> & {
       order: number;
       colorId?: number;

@@ -63,10 +63,10 @@ describe('BoardsService', () => {
   });
 
   it('should return null if board not found', async () => {
-    const result = await service.findOne('not-exist');
+    const result = await service.findOne(999);
     expect(result).toBeNull();
     expect(prisma.board.findUnique).toHaveBeenCalledWith({
-      where: { id: 'not-exist' },
+      where: { id: 999 },
       include: {
         columns: {
           orderBy: { order: 'asc' },

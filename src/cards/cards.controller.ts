@@ -6,6 +6,7 @@ import {
   Param,
   Delete,
   Controller,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { CardsService } from './cards.service';
@@ -21,14 +22,14 @@ export class CardsController {
   // POST /columns/:columnId/cards
   @Post('columns/:columnId/cards')
   @ApiOperation({ summary: 'Create a card in a column' })
-  @ApiParam({ name: 'columnId', type: String })
+  @ApiParam({ name: 'columnId', type: Number })
   @ApiBody({
     schema: {
       example: { title: 'New Card', description: 'Optional description' },
     },
   })
   async create(
-    @Param('columnId') columnId: string,
+    @Param('columnId', ParseIntPipe) columnId: number,
     @Body() body: CreateCardDto,
   ) {
     return this.cardsService.create(columnId, body);
@@ -43,7 +44,10 @@ export class CardsController {
       example: { title: 'New title', description: 'New description' },
     },
   })
-  async update(@Param('id') id: string, @Body() body: Prisma.CardUpdateInput) {
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: Prisma.CardUpdateInput,
+  ) {
     return this.cardsService.update(id, body);
   }
 
@@ -51,7 +55,7 @@ export class CardsController {
   @Delete('cards/:id')
   @ApiOperation({ summary: 'Remove a card' })
   @ApiParam({ name: 'id', type: String })
-  async delete(@Param('id') id: string) {
+  async delete(@Param('id', ParseIntPipe) id: number) {
     return this.cardsService.delete(id);
   }
 
@@ -60,7 +64,7 @@ export class CardsController {
   @ApiOperation({ summary: 'Move a card to another column' })
   @ApiParam({ name: 'id', type: String })
   @ApiBody({ schema: { example: { newColumnId: 'uuid-of-new-column' } } })
-  async move(@Param('id') id: string, @Body() body: MoveCardDto) {
+  async move(@Param('id', ParseIntPipe) id: number, @Body() body: MoveCardDto) {
     return this.cardsService.move(id, body.newColumnId);
   }
 }

@@ -18,7 +18,7 @@ export class BoardsService {
     return this.prisma.board.findMany();
   }
 
-  async findOne(id: string): Promise<Board | null> {
+  async findOne(id: number): Promise<Board | null> {
     return this.prisma.board.findUnique({
       where: { id },
       include: {

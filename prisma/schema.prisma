@@ -24,7 +24,7 @@ model ColumnColor {
 }
 
 model Board {
-  id        String   @id @default(uuid())
+  id        Int      @id @default(autoincrement())
   name      String
   columns   Column[]
   createdAt DateTime @default(now())
@@ -32,24 +32,24 @@ model Board {
 }
 
 model Column {
-  id            String      @id @default(uuid())
+  id            Int          @id @default(autoincrement())
   name          String
   order         Int
-  board         Board       @relation(fields: [boardId], references: [id])
-  boardId       String
+  board         Board        @relation(fields: [boardId], references: [id])
+  boardId       Int
   cards         Card[]
   columnColor   ColumnColor? @relation(fields: [columnColorId], references: [id])
   columnColorId Int?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @default(now()) @updatedAt
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @default(now()) @updatedAt
 }
 
 model Card {
-  id          String   @id @default(uuid())
+  id          Int      @id @default(autoincrement())
   title       String
   description String?
   column      Column   @relation(fields: [columnId], references: [id])
-  columnId    String
+  columnId    Int
   createdAt   DateTime @default(now())
   updatedAt   DateTime @default(now()) @updatedAt
 }
