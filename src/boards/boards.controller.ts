@@ -1,7 +1,7 @@
-import { Prisma } from '@prisma/client';
 import { BoardsService } from './boards.service';
 import { Controller, Get, Post, Body, Param } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
+import { CreateBoardDto } from '../dto/create-board.dto';
 
 @ApiTags('Boards')
 @Controller('boards')
@@ -10,8 +10,12 @@ export class BoardsController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new board' })
-  @ApiBody({ schema: { example: { name: 'Sprint 1' } } })
-  async create(@Body() body: Prisma.BoardCreateInput) {
+  @ApiBody({
+    schema: {
+      example: { name: 'Sprint 1', colorId: 'optional-board-color-id' },
+    },
+  })
+  async create(@Body() body: CreateBoardDto) {
     return this.boardsService.create(body);
   }
 
