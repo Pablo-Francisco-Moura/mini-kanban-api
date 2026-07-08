@@ -71,12 +71,25 @@ describe('CardsService', () => {
     const data = { title: 'Task' };
     const result = await service.create('c1', data as any);
     expect(result).toHaveProperty('title', 'Task');
+    expect(prisma.column.findUnique).toHaveBeenCalledWith({
+      where: { id: 'c1' },
+    });
     expect(prisma.card.create).toHaveBeenCalledWith({
       data: {
         ...data,
         column: { connect: { id: 'c1' } },
       },
     });
+  });
+
+  it('should throw when creating a card for a missing column', async () => {
+    prisma.column.findUnique = jest.fn().mockResolvedValue(null) as any;
+
+    await expect(
+      service.create('missing', { title: 'Task' } as any),
+    ).rejects.toThrow('Column not found');
+
+    expect(prisma.card.create).not.toHaveBeenCalled();
   });
 
   it('should update a card', async () => {
@@ -89,10 +102,28 @@ describe('CardsService', () => {
     });
   });
 
+  it('should throw when updating a missing card', async () => {
+    prisma.card.findUnique = jest.fn().mockResolvedValue(null) as any;
+
+    await expect(
+      service.update('missing', { title: 'x' } as any),
+    ).rejects.toThrow('Card not found');
+
+    expect(prisma.card.update).not.toHaveBeenCalled();
+  });
+
   it('should delete a card', async () => {
     const result = await service.delete('1');
     expect(result).toHaveProperty('id', '1');
     expect(prisma.card.delete).toHaveBeenCalledWith({ where: { id: '1' } });
+  });
+
+  it('should throw when deleting a missing card', async () => {
+    prisma.card.findUnique = jest.fn().mockResolvedValue(null) as any;
+
+    await expect(service.delete('missing')).rejects.toThrow('Card not found');
+
+    expect(prisma.card.delete).not.toHaveBeenCalled();
   });
 
   it('should move a card', async () => {

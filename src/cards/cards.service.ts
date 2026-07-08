@@ -14,6 +14,14 @@ export class CardsService {
     columnId: string,
     data: Omit<Prisma.CardCreateInput, 'column'>,
   ): Promise<Card> {
+    const column = await this.prisma.column.findUnique({
+      where: { id: columnId },
+    });
+
+    if (!column) {
+      throw new BadRequestException('Column not found');
+    }
+
     return this.prisma.card.create({
       data: {
         ...data,
@@ -23,10 +31,20 @@ export class CardsService {
   }
 
   async update(id: string, data: Prisma.CardUpdateInput): Promise<Card> {
+    const existingCard = await this.prisma.card.findUnique({ where: { id } });
+    if (!existingCard) {
+      throw new NotFoundException('Card not found');
+    }
+
     return this.prisma.card.update({ where: { id }, data });
   }
 
   async delete(id: string): Promise<Card> {
+    const existingCard = await this.prisma.card.findUnique({ where: { id } });
+    if (!existingCard) {
+      throw new NotFoundException('Card not found');
+    }
+
     return this.prisma.card.delete({ where: { id } });
   }
 

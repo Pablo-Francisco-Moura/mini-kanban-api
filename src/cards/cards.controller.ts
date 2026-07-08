@@ -10,6 +10,8 @@ import {
 import { Prisma } from '@prisma/client';
 import { CardsService } from './cards.service';
 import { ApiTags, ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
+import { CreateCardDto } from '../dto/create-card.dto';
+import { MoveCardDto } from '../dto/move-card.dto';
 
 @ApiTags('Cards')
 @Controller()
@@ -27,7 +29,7 @@ export class CardsController {
   })
   async create(
     @Param('columnId') columnId: string,
-    @Body() body: { title: string; description?: string },
+    @Body() body: CreateCardDto,
   ) {
     return this.cardsService.create(columnId, body);
   }
@@ -58,7 +60,7 @@ export class CardsController {
   @ApiOperation({ summary: 'Move a card to another column' })
   @ApiParam({ name: 'id', type: String })
   @ApiBody({ schema: { example: { newColumnId: 'uuid-of-new-column' } } })
-  async move(@Param('id') id: string, @Body() body: { newColumnId: string }) {
+  async move(@Param('id') id: string, @Body() body: MoveCardDto) {
     return this.cardsService.move(id, body.newColumnId);
   }
 }
