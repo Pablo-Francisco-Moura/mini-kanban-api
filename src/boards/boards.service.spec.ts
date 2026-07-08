@@ -41,37 +41,19 @@ describe('BoardsService', () => {
     expect(service).toBeDefined();
   });
 
-  it('should create a board with a valid color id', async () => {
-    const color = { id: 1, name: 'Blue', hex: '#001aff' };
-    prisma.columnColor.findUnique = jest.fn().mockResolvedValue(color) as any;
-
+  it('should create a board and ignore an incoming color id', async () => {
     const result = await service.create({
       name: 'Test Board',
       colorId: 1,
     } as any);
 
-    expect(prisma.columnColor.findUnique).toHaveBeenCalledWith({
-      where: { id: 1 },
-    });
+    expect(prisma.columnColor.findUnique).not.toHaveBeenCalled();
     expect(prisma.board.create).toHaveBeenCalledWith({
       data: {
         name: 'Test Board',
       },
     });
     expect(result).toHaveProperty('name', 'Test Board');
-  });
-
-  it('should throw when the color id does not exist', async () => {
-    prisma.columnColor.findUnique = jest.fn().mockResolvedValue(null) as any;
-
-    await expect(
-      service.create({
-        name: 'Test Board',
-        colorId: 999,
-      } as any),
-    ).rejects.toThrow('Column color not found');
-
-    expect(prisma.board.create).not.toHaveBeenCalled();
   });
 
   it('should return all boards', async () => {

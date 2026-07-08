@@ -21,6 +21,13 @@ describe('ColumnsService', () => {
                 updatedAt: new Date(),
               }),
             },
+            columnColor: {
+              findUnique: jest.fn().mockResolvedValue({
+                id: 1,
+                name: 'Blue',
+                hex: '#001aff',
+              }),
+            },
             column: {
               create: jest.fn().mockResolvedValue({
                 id: '1',
@@ -45,19 +52,34 @@ describe('ColumnsService', () => {
     expect(service).toBeDefined();
   });
 
-  it('should create a column', async () => {
-    const data = { name: 'To Do', order: 1 };
+  it('should create a column with an optional color', async () => {
+    const data = { name: 'To Do', order: 1, colorId: 1 };
     const result = await service.create('b1', data as any);
     expect(result).toHaveProperty('name', 'To Do');
     expect(prisma.board.findUnique).toHaveBeenCalledWith({
       where: { id: 'b1' },
     });
+    expect(prisma.columnColor.findUnique).toHaveBeenCalledWith({
+      where: { id: 1 },
+    });
     expect(prisma.column.create).toHaveBeenCalledWith({
       data: {
-        ...data,
+        name: 'To Do',
+        order: 1,
         board: { connect: { id: 'b1' } },
+        columnColor: { connect: { id: 1 } },
       },
     });
+  });
+
+  it('should throw when the selected column color does not exist', async () => {
+    prisma.columnColor.findUnique = jest.fn().mockResolvedValue(null) as any;
+
+    await expect(
+      service.create('b1', { name: 'To Do', order: 1, colorId: 999 } as any),
+    ).rejects.toThrow('Column color not found');
+
+    expect(prisma.column.create).not.toHaveBeenCalled();
   });
 
   it('should throw when creating a column for a missing board', async () => {

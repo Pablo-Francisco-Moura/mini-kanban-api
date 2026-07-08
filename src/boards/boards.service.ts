@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Board, ColumnColor } from '@prisma/client';
 
@@ -6,21 +6,8 @@ import { Board, ColumnColor } from '@prisma/client';
 export class BoardsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: {
-    name: string;
-    colorId?: number | null;
-  }): Promise<Board> {
-    const { name, colorId } = data;
-
-    if (colorId != null) {
-      const columnColor = await this.prisma.columnColor.findUnique({
-        where: { id: colorId },
-      });
-
-      if (!columnColor) {
-        throw new NotFoundException('Column color not found');
-      }
-    }
+  async create(data: { name: string }): Promise<Board> {
+    const { name } = data;
 
     return this.prisma.board.create({
       data: { name },

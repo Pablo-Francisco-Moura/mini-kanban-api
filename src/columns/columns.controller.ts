@@ -11,7 +11,7 @@ export class ColumnsController {
   @Post()
   @ApiOperation({ summary: 'Create a column in a board' })
   @ApiParam({ name: 'boardId', type: String })
-  @ApiBody({ schema: { example: { name: 'Homolog', order: 1 } } })
+  @ApiBody({ schema: { example: { name: 'Homolog', order: 1, colorId: 1 } } })
   async create(
     @Param('boardId') boardId: string,
     @Body() body: CreateColumnDto,

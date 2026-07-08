@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsInt, IsString, Min } from 'class-validator';
+import { IsNotEmpty, IsInt, IsString, Min, IsOptional } from 'class-validator';
 
 export class CreateColumnDto {
   @IsString()
@@ -8,4 +8,9 @@ export class CreateColumnDto {
   @IsInt()
   @Min(0)
   order: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  colorId?: number;
 }
