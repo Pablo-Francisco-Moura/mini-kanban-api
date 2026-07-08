@@ -1,16 +1,16 @@
 import { BoardsService } from './boards.service';
 import { BoardsController } from './boards.controller';
-import { BoardColorsController } from './board-colors.controller';
+import { ColumnColorsController } from './column-colors.controller';
 import { Test, TestingModule } from '@nestjs/testing';
 
 describe('BoardsController', () => {
   let controller: BoardsController;
-  let boardColorsController: BoardColorsController;
+  let columnColorsController: ColumnColorsController;
   let boardsService: jest.Mocked<BoardsService>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      controllers: [BoardsController, BoardColorsController],
+      controllers: [BoardsController, ColumnColorsController],
       providers: [
         {
           provide: BoardsService,
@@ -18,15 +18,15 @@ describe('BoardsController', () => {
             create: jest.fn(),
             findAll: jest.fn(),
             findOne: jest.fn(),
-            getBoardColors: jest.fn(),
+            getColumnColors: jest.fn(),
           },
         },
       ],
     }).compile();
 
     controller = module.get<BoardsController>(BoardsController);
-    boardColorsController = module.get<BoardColorsController>(
-      BoardColorsController,
+    columnColorsController = module.get<ColumnColorsController>(
+      ColumnColorsController,
     );
     boardsService = module.get(BoardsService);
   });
@@ -35,11 +35,11 @@ describe('BoardsController', () => {
     expect(controller).toBeDefined();
   });
 
-  it('should expose available board colors', async () => {
+  it('should expose available column colors', async () => {
     const colors = [{ id: '1', name: 'Blue', hex: '#001aff' }];
-    boardsService.getBoardColors.mockResolvedValue(colors as any);
+    boardsService.getColumnColors.mockResolvedValue(colors as any);
 
-    await expect(boardColorsController.getBoardColors()).resolves.toEqual(
+    await expect(columnColorsController.getColumnColors()).resolves.toEqual(
       colors,
     );
   });

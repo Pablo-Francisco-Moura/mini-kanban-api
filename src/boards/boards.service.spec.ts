@@ -24,7 +24,7 @@ describe('BoardsService', () => {
               findMany: jest.fn().mockResolvedValue([]),
               findUnique: jest.fn().mockResolvedValue(null),
             },
-            boardColor: {
+            columnColor: {
               findUnique: jest.fn().mockResolvedValue(null),
               findMany: jest.fn().mockResolvedValue([]),
             },
@@ -43,35 +43,33 @@ describe('BoardsService', () => {
 
   it('should create a board with a valid color id', async () => {
     const color = { id: 1, name: 'Blue', hex: '#001aff' };
-    prisma.boardColor.findUnique = jest.fn().mockResolvedValue(color) as any;
+    prisma.columnColor.findUnique = jest.fn().mockResolvedValue(color) as any;
 
     const result = await service.create({
       name: 'Test Board',
       colorId: 1,
     } as any);
 
-    expect(prisma.boardColor.findUnique).toHaveBeenCalledWith({
+    expect(prisma.columnColor.findUnique).toHaveBeenCalledWith({
       where: { id: 1 },
     });
     expect(prisma.board.create).toHaveBeenCalledWith({
       data: {
         name: 'Test Board',
-        boardColor: { connect: { id: 1 } },
       },
-      include: { boardColor: true },
     });
     expect(result).toHaveProperty('name', 'Test Board');
   });
 
   it('should throw when the color id does not exist', async () => {
-    prisma.boardColor.findUnique = jest.fn().mockResolvedValue(null) as any;
+    prisma.columnColor.findUnique = jest.fn().mockResolvedValue(null) as any;
 
     await expect(
       service.create({
         name: 'Test Board',
         colorId: 999,
       } as any),
-    ).rejects.toThrow('Board color not found');
+    ).rejects.toThrow('Column color not found');
 
     expect(prisma.board.create).not.toHaveBeenCalled();
   });
@@ -92,19 +90,18 @@ describe('BoardsService', () => {
           orderBy: { order: 'asc' },
           include: { cards: true },
         },
-        boardColor: true,
       },
     });
   });
 
-  it('should list available board colors', async () => {
-    prisma.boardColor.findMany = jest
+  it('should list available column colors', async () => {
+    prisma.columnColor.findMany = jest
       .fn()
       .mockResolvedValue([{ id: 1, name: 'Blue', hex: '#001aff' }]) as any;
 
-    const result = await service.getBoardColors();
+    const result = await service.getColumnColors();
 
     expect(result).toHaveLength(1);
-    expect(prisma.boardColor.findMany).toHaveBeenCalled();
+    expect(prisma.columnColor.findMany).toHaveBeenCalled();
   });
 });

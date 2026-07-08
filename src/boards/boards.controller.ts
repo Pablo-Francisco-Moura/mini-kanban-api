@@ -12,7 +12,7 @@ export class BoardsController {
   @ApiOperation({ summary: 'Create a new board' })
   @ApiBody({
     schema: {
-      example: { name: 'Sprint 1', colorId: 'optional-board-color-id' },
+      example: { name: 'Sprint 1', colorId: 1 },
     },
   })
   async create(@Body() body: CreateBoardDto) {

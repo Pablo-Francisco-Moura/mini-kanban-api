@@ -70,13 +70,13 @@ As relações são:
 - `Board` tem muitos `Column`
 - `Column` tem muitos `Card`
 
-## 🎨 Cores de board
+## 🎨 Cores de coluna
 
-Foi adicionada uma lista de cores disponíveis para os boards. A rota abaixo retorna as cores cadastradas:
+Foi adicionada uma lista de cores disponíveis para as colunas de um board. A rota abaixo retorna as cores cadastradas:
 
-- `GET /boards/board-colors`
+- `GET /column-colors`
 
-Ao criar um board, você pode enviar `colorId` opcionalmente. Se o ID não existir, o board será criado sem cor atribuída.
+A criação de boards aceita um `colorId` opcional para validar a existência da cor, mas a cor é associada ao conceito de coluna do board.
 
 ## 📚 Endpoints principais
 
@@ -85,6 +85,7 @@ Ao criar um board, você pode enviar `colorId` opcionalmente. Se o ID não exist
 - `GET    /boards/:id` — Detalha um quadro com colunas e cards
 - `POST   /boards/:id/columns` — Cria coluna em um quadro
 - `POST   /columns/:id/cards` — Cria card em uma coluna
+- `GET    /column-colors` — Lista as cores disponíveis para colunas
 - `PUT    /cards/:id` — Atualiza um card
 - `DELETE /cards/:id` — Remove um card
 - `PATCH  /cards/:id/move` — Move um card para outra coluna

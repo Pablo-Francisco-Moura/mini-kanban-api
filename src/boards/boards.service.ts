@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { Board, BoardColor } from '@prisma/client';
+import { Board, ColumnColor } from '@prisma/client';
 
 @Injectable()
 export class BoardsService {
@@ -9,42 +9,29 @@ export class BoardsService {
   async create(data: {
     name: string;
     colorId?: number | null;
-  }): Promise<Board & { boardColor: BoardColor | null }> {
+  }): Promise<Board> {
     const { name, colorId } = data;
 
     if (colorId != null) {
-      const boardColor = await this.prisma.boardColor.findUnique({
+      const columnColor = await this.prisma.columnColor.findUnique({
         where: { id: colorId },
       });
 
-      if (!boardColor) {
-        throw new NotFoundException('Board color not found');
+      if (!columnColor) {
+        throw new NotFoundException('Column color not found');
       }
-
-      return this.prisma.board.create({
-        data: {
-          name,
-          boardColor: { connect: { id: colorId } },
-        },
-        include: { boardColor: true },
-      }) as Promise<Board & { boardColor: BoardColor | null }>;
     }
 
     return this.prisma.board.create({
       data: { name },
-      include: { boardColor: true },
-    }) as Promise<Board & { boardColor: BoardColor | null }>;
+    }) as Promise<Board>;
   }
 
-  async findAll(): Promise<(Board & { boardColor: BoardColor | null })[]> {
-    return this.prisma.board.findMany({
-      include: { boardColor: true },
-    }) as Promise<(Board & { boardColor: BoardColor | null })[]>;
+  async findAll(): Promise<Board[]> {
+    return this.prisma.board.findMany();
   }
 
-  async findOne(
-    id: string,
-  ): Promise<(Board & { boardColor: BoardColor | null }) | null> {
+  async findOne(id: string): Promise<Board | null> {
     return this.prisma.board.findUnique({
       where: { id },
       include: {
@@ -52,12 +39,11 @@ export class BoardsService {
           orderBy: { order: 'asc' },
           include: { cards: true },
         },
-        boardColor: true,
       },
-    }) as Promise<(Board & { boardColor: BoardColor | null }) | null>;
+    }) as Promise<Board | null>;
   }
 
-  async getBoardColors(): Promise<BoardColor[]> {
-    return this.prisma.boardColor.findMany();
+  async getColumnColors(): Promise<ColumnColor[]> {
+    return this.prisma.columnColor.findMany();
   }
 }

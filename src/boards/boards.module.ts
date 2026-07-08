@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { BoardsService } from './boards.service';
 import { BoardsController } from './boards.controller';
-import { BoardColorsController } from './board-colors.controller';
+import { ColumnColorsController } from './column-colors.controller';
 
 @Module({
-  controllers: [BoardsController, BoardColorsController],
+  controllers: [BoardsController, ColumnColorsController],
   providers: [BoardsService],
 })
 export class BoardsModule {}

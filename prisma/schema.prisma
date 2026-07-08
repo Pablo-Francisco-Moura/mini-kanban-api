@@ -14,34 +14,34 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model BoardColor {
+model ColumnColor {
   id        Int      @id @default(autoincrement())
   name      String
   hex       String
-  boards    Board[]
+  columns   Column[]
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 }
 
 model Board {
-  id           String      @id @default(uuid())
-  name         String
-  columns      Column[]
-  boardColor   BoardColor? @relation(fields: [boardColorId], references: [id])
-  boardColorId Int?
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @default(now()) @updatedAt
+  id        String   @id @default(uuid())
+  name      String
+  columns   Column[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }
 
 model Column {
-  id        String   @id @default(uuid())
-  name      String
-  order     Int
-  board     Board    @relation(fields: [boardId], references: [id])
-  boardId   String
-  cards     Card[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  id            String      @id @default(uuid())
+  name          String
+  order         Int
+  board         Board       @relation(fields: [boardId], references: [id])
+  boardId       String
+  cards         Card[]
+  columnColor   ColumnColor? @relation(fields: [columnColorId], references: [id])
+  columnColorId Int?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @default(now()) @updatedAt
 }
 
 model Card {
