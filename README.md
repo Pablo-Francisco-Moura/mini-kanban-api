@@ -101,3 +101,57 @@ npm run test
 
 - API: https://mini-kanban-api.onrender.com/
 - Swagger: https://mini-kanban-api.onrender.com/api
+
+## ⚙️ Render — Build & Migrations
+
+Recomendações para configurar o serviço no Render (garante que o Prisma rode as migrações antes da app iniciar):
+
+- **Build Command (recomendado, falha pára o deploy):**
+
+```bash
+npm install --legacy-peer-deps && npx prisma generate && npx prisma migrate deploy && npm run build
+```
+
+- **Alternativa (migrar como Pre-Deploy):**
+
+Build Command:
+
+```bash
+npm install --legacy-peer-deps && npx prisma generate && npm run build
+```
+
+Pre-Deploy Command:
+
+```bash
+./scripts/prod-migrate.sh
+```
+
+Notas importantes:
+
+- Garanta que a variável de ambiente `DATABASE_URL` esteja definida no painel do Render (Settings → Environment).
+- Use `&&` em vez de `;` para parar o deploy caso `prisma generate` ou `migrate` falhem.
+- O `pg_dump` pode não estar disponível dentro do ambiente do Render; para backup, execute localmente com `PG_DUMP=1` apontando para o banco de produção.
+
+Exemplo de backup + migração local (apontando para o banco do Render):
+
+```bash
+export DATABASE_URL="postgres://USER:PASS@HOST:PORT/DBNAME"
+PG_DUMP=1 ./scripts/prod-migrate.sh
+```
+
+Ou fazer `pg_dump` direto:
+
+```bash
+pg_dump --dbname="$DATABASE_URL" -Fc -f backup.dump
+```
+
+Como executar apenas a migração localmente (sem backup):
+
+```bash
+export DATABASE_URL="postgres://USER:PASS@HOST:PORT/DBNAME"
+./scripts/prod-migrate.sh
+```
+
+O script `scripts/prod-migrate.sh` realiza (opcionalmente) o dump quando `PG_DUMP=1`, em seguida roda `npx prisma generate` e `npx prisma migrate deploy`. Ele também possui opção para acionar um redeploy no Render quando `RENDER_SERVICE_ID` e `RENDER_API_KEY` são fornecidos.
+
+Após aplicar migrações, force um redeploy/restart do serviço para garantir que o Prisma Client seja recarregado.
