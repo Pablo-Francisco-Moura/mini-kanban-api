@@ -1,0 +1,70 @@
+services:
+  db:
+    name: db
+    image: postgres:16
+    restart: always
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kanban}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kanban}
+      POSTGRES_DB: ${POSTGRES_DB:-kanban}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  api:
+    name: api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL_DOCKER:-postgresql://kanban:kanban@db:5432/kanban}
+      PORT: ${APP_PORT:-3000}
+    ports:
+      - '${APP_PORT:-3000}:3000'
+    depends_on:
+      - db
+    volumes:
+      - .:/usr/src/app
+    command: sh -c "npx prisma migrate deploy && npm run start:dev"
+
+  prisma-studio:
+    name: prisma-studio
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL_DOCKER:-postgresql://kanban:kanban@db:5432/kanban}
+    command: npx prisma studio --hostname 0.0.0.0 --port 5555
+    ports:
+      - '${PRISMA_STUDIO_PORT:-5555}:5555'
+    depends_on:
+      - db
+
+  portal:
+    name: portal
+    image: node:20-bullseye
+    working_dir: /app
+    env_file:
+      - .env
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://host.docker.internal:3000}
+    volumes:
+      - ../mini-kanban-portal:/app
+      - /app/node_modules
+    ports:
+      - '5173:5173'
+    command: sh -c "npm install --legacy-peer-deps && npm run dev -- --host 0.0.0.0"
+    depends_on:
+      - api
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+
+volumes:
+  db_data:

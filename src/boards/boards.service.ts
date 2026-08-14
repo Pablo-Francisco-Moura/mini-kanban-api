@@ -33,4 +33,9 @@ export class BoardsService {
   async getColumnColors(): Promise<ColumnColor[]> {
     return this.prisma.columnColor.findMany();
   }
+
+  async createColumnColor(data: { name: string; hex: string }): Promise<ColumnColor> {
+    const { name, hex } = data;
+    return this.prisma.columnColor.create({ data: { name, hex } });
+  }
 }

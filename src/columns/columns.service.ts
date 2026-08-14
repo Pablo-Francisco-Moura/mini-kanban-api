@@ -52,4 +52,37 @@ export class ColumnsService {
       },
     });
   }
+
+  async update(
+    id: number,
+    data: { name?: string; colorId?: number | null },
+  ): Promise<Column> {
+    const updateData: any = {};
+
+    if (data.name !== undefined) {
+      updateData.name = data.name;
+    }
+
+    if (data.colorId !== undefined) {
+      if (data.colorId === null) {
+        // remove association
+        updateData.columnColor = { disconnect: true };
+      } else {
+        const columnColor = await this.prisma.columnColor.findUnique({
+          where: { id: data.colorId },
+        });
+
+        if (!columnColor) {
+          throw new NotFoundException('Column color not found');
+        }
+
+        updateData.columnColor = { connect: { id: data.colorId } };
+      }
+    }
+
+    return this.prisma.column.update({
+      where: { id },
+      data: updateData,
+    });
+  }
 }
